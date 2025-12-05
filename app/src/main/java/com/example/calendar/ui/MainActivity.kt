@@ -1,7 +1,6 @@
 package com.example.calendar.ui
 
 import android.os.Bundle
-import android.util.Log
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import androidx.appcompat.app.AlertDialog
@@ -80,7 +79,7 @@ class MainActivity : AppCompatActivity() {
 
                 val adapter = binding.recyclerView.adapter as EventEntityAdapter
                 val position = viewHolder.bindingAdapterPosition
-                val eventEntity = viewModel.eventEntitiesLiveData.value!![position]
+                val eventEntity = adapter.getEvent(position)
 
                 AlertDialog.Builder(this@MainActivity)
                     .setTitle("⚠️ Excluir evento")
@@ -107,7 +106,7 @@ class MainActivity : AppCompatActivity() {
 
                 val adapter = binding.recyclerView.adapter as EventEntityAdapter
                 val position = viewHolder.bindingAdapterPosition
-                val eventEntity = viewModel.eventEntitiesLiveData.value!![position]
+                val eventEntity = adapter.getEvent(position)
 
                 val isChecked = eventEntity.isChecked
                 eventEntity.isChecked = !isChecked
@@ -138,7 +137,3 @@ class MainActivity : AppCompatActivity() {
         }
     }
 }
-
-// PONTOS A MELHORAR
-// o date picker nao tem a opção de digitar a data, sendo que no calendario do android tem isso
-// (acho que não dá pra fazer isso usando o date picker

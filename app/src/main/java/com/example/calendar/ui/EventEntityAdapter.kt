@@ -17,6 +17,10 @@ class EventEntityAdapter(val context: Context) :
     RecyclerView.Adapter<EventEntityAdapter.EventEntityViewHolder>() {
     private var dataSet = ArrayList<EventEntity>()
 
+    fun getEvent(position: Int): EventEntity {
+        return dataSet[position]
+    }
+
     inner class EventEntityViewHolder(view: View) : RecyclerView.ViewHolder(view) {
         val eventTitleTextView: AppCompatTextView = view.findViewById(R.id.eventTitleTextView)
         val eventHoursTextView: AppCompatTextView = view.findViewById(R.id.eventHoursTextView)
