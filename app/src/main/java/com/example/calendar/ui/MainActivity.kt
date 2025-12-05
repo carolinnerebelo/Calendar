@@ -109,8 +109,9 @@ class MainActivity : AppCompatActivity() {
                 val position = viewHolder.bindingAdapterPosition
                 val eventEntity = viewModel.eventEntitiesLiveData.value!![position]
 
-                eventEntity.isChecked = true
-                viewModel.updateEvent(eventEntity.copy(isChecked = true))
+                val isChecked = eventEntity.isChecked
+                eventEntity.isChecked = !isChecked
+                viewModel.updateEvent(eventEntity.copy(isChecked = eventEntity.isChecked))
                 adapter.notifyItemChanged(position)
             }
         }
