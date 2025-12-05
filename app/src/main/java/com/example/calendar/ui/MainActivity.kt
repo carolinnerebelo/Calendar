@@ -46,7 +46,7 @@ class MainActivity : AppCompatActivity() {
         UpdateEventDialog.init(this, viewModel)
 
         // Adapter
-        val eventEntityAdapter = EventEntityAdapter()
+        val eventEntityAdapter = EventEntityAdapter(this)
         binding.recyclerView.adapter = eventEntityAdapter
 
         handleSwipes()
@@ -65,10 +65,10 @@ class MainActivity : AppCompatActivity() {
         // endregion
 
         // region Add Event
-        val dialog = AddEventDialog.createDialog()
+        val dialog = AddEventDialog.createDialog(this)
 
         binding.fab.setOnClickListener {
-            AddEventDialog.createEvent(dialog, Utils.getTimestampFromShortDate(selectedDate))
+            AddEventDialog.createEvent(this, dialog, Utils.getTimestampFromShortDate(selectedDate))
         }
         // endregion
 

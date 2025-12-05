@@ -18,17 +18,14 @@ class UpdateEventDialog() {
 
     companion object {
         lateinit var dialogBinding: UpdateEventDialogBinding
-        lateinit var context: Context
         lateinit var viewModel: CalendarViewModel
 
-        //
         fun init(context: Context, viewModel: CalendarViewModel) {
-            this.context = context
             this.viewModel = viewModel
-            dialogBinding = UpdateEventDialogBinding.inflate(LayoutInflater.from(Companion.context))
+            dialogBinding = UpdateEventDialogBinding.inflate(LayoutInflater.from(context))
         }
 
-        fun createDialog(): AlertDialog {
+        fun createDialog(context: Context): AlertDialog {
 
             val builder = AlertDialog.Builder(context)
 
@@ -40,7 +37,7 @@ class UpdateEventDialog() {
             return dialog
         }
 
-        fun updateEvent(dialog: AlertDialog, eventEntity: EventEntity) {
+        fun updateEvent(context: Context, dialog: AlertDialog, eventEntity: EventEntity) {
 
             dialog.show()
 
@@ -62,7 +59,7 @@ class UpdateEventDialog() {
 
             // Permite alterar a data na criação do evento
             dialogBinding.dateTextField.setEndIconOnClickListener {
-                hideKeyboardAndClearFocus()
+                hideKeyboardAndClearFocus(context)
                 DatePickerDialog(
                     context,
                     Utils.datePicker(dialogBinding.dateEditText),
@@ -73,7 +70,7 @@ class UpdateEventDialog() {
             }
 
             dialogBinding.startHourEditText.setOnClickListener {
-                hideKeyboardAndClearFocus()
+                hideKeyboardAndClearFocus(context)
                 TimePickerDialog(
                     context,
                     Utils.timePicker(dialogBinding.startHourEditText),
@@ -84,7 +81,7 @@ class UpdateEventDialog() {
             }
 
             dialogBinding.endHourEditText.setOnClickListener {
-                hideKeyboardAndClearFocus()
+                hideKeyboardAndClearFocus(context)
                 TimePickerDialog(
                     context,
                     Utils.timePicker(dialogBinding.endHourEditText),
@@ -93,6 +90,8 @@ class UpdateEventDialog() {
                     true
                 ).show()
             }
+
+            var validField: Boolean
 
             dialogBinding.deleteButton.setOnClickListener {
 
@@ -115,45 +114,55 @@ class UpdateEventDialog() {
 
             dialogBinding.saveButton.setOnClickListener {
 
-                // Título obrigatório
-                val itemTitle = dialogBinding.eventTitleEditText.text.toString().trim()
-                if (itemTitle.isEmpty()) {
-                    dialogBinding.eventTitleTextField.error = "Required field"
-                    return@setOnClickListener
-                }
-                dialogBinding.eventTitleTextField.error = null
+                validField = true
 
-                val startHour = dialogBinding.startHourEditText.text.toString()
+                dialogBinding.eventTitleTextField.error = null
+                dialogBinding.startHourTextField.error = null
+                dialogBinding.endHourTextField.error = null
+
+                // Título obrigatório
+                val eventTitle =
+                    dialogBinding.eventTitleEditText.text.toString().trim()
+                if (eventTitle.isEmpty()) {
+                    dialogBinding.eventTitleTextField.error =
+                        "Required field"
+                    validField = false
+                }
+
+                val startHour =
+                    dialogBinding.startHourEditText.text.toString()
                 val endHour = dialogBinding.endHourEditText.text.toString()
 
                 // Hora de início obrigatória se houver hora de fim
                 if (!endHour.isEmpty()) {
                     if (startHour.isEmpty()) {
-                        dialogBinding.startHourEditText.error = "Required field"
-                        return@setOnClickListener
-                    }
+                        Log.d("AddEventDialog", "Hora de início vazia")
+                        dialogBinding.startHourTextField.error =
+                            "Required field"
+                        validField = false
+                    } else {
+                        val startHourTimestamp = Utils.getTimeStampFromHour(startHour)
+                        val endHourTimestamp = Utils.getTimeStampFromHour(endHour)
 
-                    // Hora de início deve ser menor que a de fim
-                    val startHourTimestamp = Utils.getTimeStampFromHour(startHour)
-                    val endHourTimestamp = Utils.getTimeStampFromHour(endHour)
-
-                    if (startHourTimestamp >= endHourTimestamp) {
-                        dialogBinding.endHourTextField.error = "Invalid field"
-                        AlertDialog.Builder(context)
-                            .setTitle("⚠️ Hora inválida")
-                            .setMessage("A hora de início deve ser anterior à hora de término.")
-                            .setPositiveButton("Ok") { dialog, _ ->
-                                dialog.dismiss()
-                            }
-                            .create()
-                            .show()
-
-                        return@setOnClickListener
+                        if (startHourTimestamp >= endHourTimestamp) {
+                            dialogBinding.endHourTextField.error =
+                                "Invalid field"
+                            AlertDialog.Builder(context)
+                                .setTitle("⚠️ Hora inválida")
+                                .setMessage("A hora de início deve ser anterior à hora de término.")
+                                .setPositiveButton("Ok") { dialog, _ ->
+                                    dialog.dismiss()
+                                }
+                                .create()
+                                .show()
+                            validField = false
+                        }
                     }
                 }
 
-                dialogBinding.startHourEditText.error = null
-                dialogBinding.endHourEditText.error = null
+                if (!validField) {
+                    return@setOnClickListener
+                }
 
                 val updatedEventEntity = eventEntity.copy(
                     title = dialogBinding.eventTitleEditText.text.toString().trim(),
@@ -178,7 +187,7 @@ class UpdateEventDialog() {
             }
         }
 
-        private fun hideKeyboardAndClearFocus() {
+        private fun hideKeyboardAndClearFocus(context: Context) {
             Utils.hideKeyboard(dialogBinding.root, context)
             dialogBinding.eventTitleEditText.clearFocus()
             dialogBinding.eventDescriptionEditText.clearFocus()

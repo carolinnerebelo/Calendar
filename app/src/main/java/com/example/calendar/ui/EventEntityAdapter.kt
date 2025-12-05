@@ -1,5 +1,6 @@
 package com.example.calendar.ui
 
+import android.content.Context
 import android.graphics.Color
 import android.graphics.Paint
 import android.util.Log
@@ -12,11 +13,11 @@ import com.example.calendar.R
 import com.example.calendar.database.entity.EventEntity
 import com.google.android.material.card.MaterialCardView
 
-class EventEntityAdapter() :
+class EventEntityAdapter(val context: Context) :
     RecyclerView.Adapter<EventEntityAdapter.EventEntityViewHolder>() {
     private var dataSet = ArrayList<EventEntity>()
 
-    class EventEntityViewHolder(view: View) : RecyclerView.ViewHolder(view) {
+    inner class EventEntityViewHolder(view: View) : RecyclerView.ViewHolder(view) {
         val eventTitleTextView: AppCompatTextView = view.findViewById(R.id.eventTitleTextView)
         val eventHoursTextView: AppCompatTextView = view.findViewById(R.id.eventHoursTextView)
         val eventDescriptionTextView: AppCompatTextView = view.findViewById(R.id.eventDescriptionTextView)
@@ -24,7 +25,7 @@ class EventEntityAdapter() :
         val coloredBar: AppCompatTextView = view.findViewById(R.id.coloredBar)
 
         val dialog by lazy {
-            UpdateEventDialog.createDialog()
+            UpdateEventDialog.createDialog(context)
         }
 
         fun bind(eventEntity: EventEntity) {
@@ -38,7 +39,7 @@ class EventEntityAdapter() :
             eventDescriptionTextView.text = eventEntity.description
 
             eventCardView.setOnClickListener {
-                UpdateEventDialog.updateEvent(dialog, eventEntity)
+                UpdateEventDialog.updateEvent(context, dialog, eventEntity)
             }
 
             if (eventEntity.isChecked) {
